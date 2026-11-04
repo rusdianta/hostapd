@@ -1138,7 +1138,13 @@ static void acs_study(struct hostapd_iface *iface)
 	}
 
 	if (iface->acs_runtime) {
-		err = acs_runtime_switch_channel(iface, ideal_chan);
+		if (iface->acs_runtime_old_freq == ideal_chan->freq) {
+			wpa_printf(MSG_INFO, "ACS: Selected channel %d (%d MHz) is already active, skipping channel switch", ideal_chan->chan, ideal_chan->freq);
+			err = 0;
+		} else {
+			err = acs_runtime_switch_channel(iface, ideal_chan);
+		}
+		
 		if (err) {
 			iface->acs_runtime = 0;
 			acs_cleanup(iface);
@@ -1393,6 +1399,11 @@ static void acs_idle_timeout(void *eloop_data, void *user_ctx)
 		return;
 
 	wpa_printf(MSG_INFO, "ACS: Starting runtime ACS after %d seconds with no associated STA", ACS_IDLE_TIMEOUT);
+
+	/* Save the currently operating frequency before starting ACS. */
+	iface->acs_runtime_old_freq = iface->freq;
+
+	wpa_printf(MSG_DEBUG, "ACS: Runtime ACS current frequency is %d MHz", iface->acs_runtime_old_freq);
 
 	iface->acs_runtime = 1;
 

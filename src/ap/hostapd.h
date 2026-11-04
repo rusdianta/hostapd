@@ -560,6 +560,7 @@ struct hostapd_iface {
 
 	/* Runtime ACS after the last associated station disconnects. */
 	struct os_reltime acs_last_run;
+	int acs_runtime_old_freq;
 	unsigned int acs_last_run_valid:1;
 	unsigned int acs_runtime:1;
 	unsigned int acs_cooldown_timer_registered:1;

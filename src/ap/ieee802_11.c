@@ -5245,8 +5245,8 @@ void hostapd_client_poll_ok(struct hostapd_data *hapd, const u8 *addr)
 				break;
 		}
 	}
-	if (sta == NULL)
-		return;
+	if (sta == NULL || !(sta->flags & WLAN_STA_ASSOC))
+    	return;
 	wpa_msg(hapd->msg_ctx, MSG_INFO, AP_STA_POLL_OK MACSTR,
 		MAC2STR(sta->addr));
 	if (!(sta->flags & WLAN_STA_PENDING_POLL))
